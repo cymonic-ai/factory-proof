@@ -1,3 +1,4 @@
+import locale
 import math
 from decimal import Decimal
 
@@ -12,7 +13,22 @@ _CURRENCY_CONFIG = {
 }
 
 
-def format_price(amount, currency):
+def _format_number(value, decimals, locale_str):
+    saved = locale.getlocale(locale.LC_NUMERIC)
+    try:
+        locale.setlocale(locale.LC_NUMERIC, locale_str)
+    except locale.Error:
+        raise ValueError(f"Unsupported locale: '{locale_str}'")
+    try:
+        return locale.format_string(f'%.{decimals}f', value, grouping=True)
+    finally:
+        try:
+            locale.setlocale(locale.LC_NUMERIC, saved)
+        except (locale.Error, ValueError):
+            pass
+
+
+def format_price(amount, currency, locale=None):
     if amount is None:
         raise TypeError("amount must be a number")
     if isinstance(amount, complex):
@@ -30,10 +46,20 @@ def format_price(amount, currency):
     symbol, decimals = _CURRENCY_CONFIG[currency]
     if isinstance(amount, Decimal):
         quantized = amount.quantize(Decimal(10) ** -decimals)
+        abs_val = float(abs(quantized))
+        if locale is not None:
+            formatted = _format_number(abs_val, decimals, locale)
+        else:
+            formatted = f"{abs_val:,.{decimals}f}"
         if amount < 0:
-            return f"-{symbol}{float(abs(quantized)):,.{decimals}f}"
-        return f"{symbol}{float(quantized):,.{decimals}f}"
+            return f"-{symbol}{formatted}"
+        return f"{symbol}{formatted}"
     amount = float(amount)
+    abs_val = abs(amount)
+    if locale is not None:
+        formatted = _format_number(abs_val, decimals, locale)
+    else:
+        formatted = f"{abs_val:,.{decimals}f}"
     if amount < 0:
-        return f"-{symbol}{abs(amount):,.{decimals}f}"
-    return f"{symbol}{amount:,.{decimals}f}"
+        return f"-{symbol}{formatted}"
+    return f"{symbol}{formatted}"
