@@ -171,3 +171,50 @@ def test_format_price_locale_decimal_de_de():
 @pytest.mark.skipif(not _locale_available('ja_JP'), reason="ja_JP locale not installed")
 def test_format_price_locale_jpy_ja_jp():
     assert format_price(1000, 'JPY', locale='ja_JP') == '¥1,000'
+
+
+def test_format_price_zero_float():
+    assert format_price(0.00, "USD") == "$0.00"
+
+
+def test_format_price_zero_decimal():
+    assert format_price(Decimal("0.00"), "USD") == "$0.00"
+
+
+def test_format_price_large_value_usd():
+    assert format_price(9999999.99, "USD") == "$9,999,999.99"
+
+
+def test_format_price_large_value_usd_decimal():
+    assert format_price(Decimal("9999999.99"), "USD") == "$9,999,999.99"
+
+
+@pytest.mark.parametrize("amount,currency,expected", [
+    (9.99, "USD", "$9.99"),
+    (9.99, "EUR", "€9.99"),
+    (1000, "JPY", "¥1,000"),
+    (9.99, "GBP", "£9.99"),
+    (1000, "KRW", "₩1,000"),
+])
+def test_format_price_covers_five_currencies(amount, currency, expected):
+    assert format_price(amount, currency) == expected
+
+
+def test_amount_decimal_nan_raises():
+    with pytest.raises(ValueError, match="finite number"):
+        format_price(Decimal("NaN"), "USD")
+
+
+def test_amount_decimal_inf_raises():
+    with pytest.raises(ValueError, match="finite number"):
+        format_price(Decimal("Infinity"), "USD")
+
+
+@pytest.mark.skipif(not _locale_available('de_DE'), reason="de_DE locale not installed")
+def test_format_price_locale_negative_de_de():
+    assert format_price(-1234.56, 'EUR', locale='de_DE') == '-€1.234,56'
+
+
+@pytest.mark.skipif(not _locale_available('de_DE'), reason="de_DE locale not installed")
+def test_format_price_locale_decimal_negative_de_de():
+    assert format_price(Decimal('-1234.56'), 'EUR', locale='de_DE') == '-€1.234,56'
