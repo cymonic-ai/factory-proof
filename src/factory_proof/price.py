@@ -1,6 +1,8 @@
 import math
 from decimal import Decimal
 
+from factory_proof.errors import UnknownCurrencyError
+
 _CURRENCY_CONFIG = {
     "USD": ("$", 2),
     "EUR": ("€", 2),
@@ -24,7 +26,7 @@ def format_price(amount, currency):
     if currency == "":
         raise ValueError("currency code is empty or invalid")
     if currency not in _CURRENCY_CONFIG:
-        raise ValueError(f"'{currency}' is not a valid ISO 4217 currency code")
+        raise UnknownCurrencyError(f"'{currency}' is not a valid ISO 4217 currency code")
     symbol, decimals = _CURRENCY_CONFIG[currency]
     amount = float(amount)
     return f"{symbol}{amount:,.{decimals}f}"

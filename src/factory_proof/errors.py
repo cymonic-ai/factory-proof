@@ -1,0 +1,2 @@
+class UnknownCurrencyError(ValueError):
+    pass
