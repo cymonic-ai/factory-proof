@@ -29,4 +29,6 @@ def format_price(amount, currency):
         raise UnknownCurrencyError(f"'{currency}' is not a valid ISO 4217 currency code")
     symbol, decimals = _CURRENCY_CONFIG[currency]
     amount = float(amount)
+    if amount < 0:
+        return f"-{symbol}{abs(amount):,.{decimals}f}"
     return f"{symbol}{amount:,.{decimals}f}"
