@@ -31,3 +31,31 @@ def test_format_price_float_trailing_zeros():
 
 def test_format_price_gbp():
     assert format_price(1234.56, "GBP") == "£1,234.56"
+
+
+def test_format_price_negative_usd():
+    assert format_price(-9.99, "USD") == "-$9.99"
+
+
+def test_format_price_negative_eur():
+    assert format_price(-1234.56, "EUR") == "-€1,234.56"
+
+
+def test_format_price_negative_jpy():
+    assert format_price(-500, "JPY") == "-¥500"
+
+
+def test_format_price_negative_small_usd():
+    assert format_price(-0.01, "USD") == "-$0.01"
+
+
+def test_format_price_zero_no_minus():
+    assert format_price(0, "USD") == "$0.00"
+
+
+def test_format_price_negative_krw():
+    assert format_price(-1000, "KRW") == "-₩1,000"
+
+
+def test_format_price_negative_gbp():
+    assert format_price(-1500.00, "GBP") == "-£1,500.00"
