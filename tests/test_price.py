@@ -1,3 +1,5 @@
+import pytest
+
 from factory_proof import format_price
 
 
@@ -59,3 +61,47 @@ def test_format_price_negative_krw():
 
 def test_format_price_negative_gbp():
     assert format_price(-1500.00, "GBP") == "-£1,500.00"
+
+
+def test_currency_none_raises():
+    with pytest.raises(TypeError, match="currency code must be a string"):
+        format_price(9.99, None)
+
+
+def test_currency_empty_raises():
+    with pytest.raises(ValueError, match="empty or invalid"):
+        format_price(9.99, "")
+
+
+def test_currency_invalid_code_raises():
+    with pytest.raises(ValueError, match="ZZZ"):
+        format_price(9.99, "ZZZ")
+
+
+def test_amount_none_raises():
+    with pytest.raises(TypeError, match="amount must be a number"):
+        format_price(None, "USD")
+
+
+def test_amount_nan_raises():
+    with pytest.raises(ValueError, match="finite number"):
+        format_price(float("nan"), "USD")
+
+
+def test_amount_inf_raises():
+    with pytest.raises(ValueError, match="finite number"):
+        format_price(float("inf"), "USD")
+
+
+def test_amount_string_raises():
+    with pytest.raises(TypeError, match="numeric type"):
+        format_price("9.99", "USD")
+
+
+def test_amount_complex_raises():
+    with pytest.raises(TypeError, match="real numeric type"):
+        format_price(1 + 2j, "USD")
+
+
+def test_valid_call_still_works():
+    assert format_price(9.99, "USD") == "$9.99"
