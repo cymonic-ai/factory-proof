@@ -1,8 +1,18 @@
+import locale
 from decimal import Decimal
 
 import pytest
 
 from factory_proof import format_price
+
+
+def _locale_available(name):
+    try:
+        locale.setlocale(locale.LC_NUMERIC, name)
+        locale.setlocale(locale.LC_NUMERIC, 'C.utf8')
+        return True
+    except locale.Error:
+        return False
 
 
 def test_format_price_usd_basic():
@@ -136,3 +146,28 @@ def test_format_price_decimal_negative():
 def test_format_price_float_regression():
     result = format_price(0.1 + 0.2, "USD")
     assert isinstance(result, str)
+
+
+@pytest.mark.skipif(not _locale_available('de_DE'), reason="de_DE locale not installed")
+def test_format_price_locale_de_de():
+    assert format_price(1234.56, 'EUR', locale='de_DE') == '€1.234,56'
+
+
+def test_format_price_locale_default_no_argument():
+    assert format_price(9.99, 'USD') == '$9.99'
+
+
+def test_format_price_locale_invalid_raises():
+    with pytest.raises(ValueError, match='xx_XX'):
+        format_price(9.99, 'USD', locale='xx_XX')
+
+
+@pytest.mark.skipif(not _locale_available('de_DE'), reason="de_DE locale not installed")
+def test_format_price_locale_decimal_de_de():
+    from decimal import Decimal
+    assert format_price(Decimal('1234.56'), 'EUR', locale='de_DE') == '€1.234,56'
+
+
+@pytest.mark.skipif(not _locale_available('ja_JP'), reason="ja_JP locale not installed")
+def test_format_price_locale_jpy_ja_jp():
+    assert format_price(1000, 'JPY', locale='ja_JP') == '¥1,000'
