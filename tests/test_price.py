@@ -1,3 +1,5 @@
+from decimal import Decimal
+
 import pytest
 
 from factory_proof import format_price
@@ -105,3 +107,32 @@ def test_amount_complex_raises():
 
 def test_valid_call_still_works():
     assert format_price(9.99, "USD") == "$9.99"
+
+
+def test_format_price_decimal_usd_preserves_two_decimals():
+    assert format_price(Decimal("0.10"), "USD") == "$0.10"
+
+
+def test_format_price_decimal_eur():
+    assert format_price(Decimal("9.99"), "EUR") == "€9.99"
+
+
+def test_format_price_decimal_trailing_zero():
+    assert format_price(Decimal("0.30"), "USD") == "$0.30"
+
+
+def test_format_price_decimal_jpy_zero_decimals():
+    assert format_price(Decimal("1000.00"), "JPY") == "¥1,000"
+
+
+def test_format_price_decimal_high_precision_rounding():
+    assert format_price(Decimal("1.23456789"), "USD") == "$1.23"
+
+
+def test_format_price_decimal_negative():
+    assert format_price(Decimal("-5.00"), "USD") == "-$5.00"
+
+
+def test_format_price_float_regression():
+    result = format_price(0.1 + 0.2, "USD")
+    assert isinstance(result, str)
